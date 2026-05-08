@@ -2,8 +2,9 @@ import os
 import pandas as pd
 import numpy as np
 import torch
-import pytorch_lightning as pl
-from pytorch_lightning.callbacks import EarlyStopping
+import lightning.pytorch as pl
+from lightning.pytorch.callbacks import EarlyStopping
+from lightning.pytorch.loggers import CSVLogger
 from pytorch_forecasting import TemporalFusionTransformer, TimeSeriesDataSet
 from pytorch_forecasting.data import GroupNormalizer
 from pytorch_forecasting.metrics import QuantileLoss
@@ -108,7 +109,7 @@ def run_tft(train_df, test_df, epochs=10):
         dropout=0.1,
         hidden_continuous_size=8,
         loss=QuantileLoss(),
-        log_interval=10,
+        log_interval=-1,
         reduce_on_plateau_patience=4,
     )
     
@@ -121,7 +122,7 @@ def run_tft(train_df, test_df, epochs=10):
         accelerator="auto",
         enable_model_summary=True,
         callbacks=[early_stop_callback],
-        logger=False,
+        logger=CSVLogger(save_dir=OUTPUT_DIR, name="tft_logs")
     )
     
     print(f"Training for {epochs} epochs...")
